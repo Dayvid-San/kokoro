@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from huggingface_hub import hf_hub_download
 from loguru import logger
 from transformers import AlbertConfig
-from typing import Dict, Optional, Union
+from typing import Dict, Optional, Union, Callable
 import json
 import torch
 
@@ -88,7 +88,10 @@ class KModel(torch.nn.Module):
         self,
         input_ids: torch.LongTensor,
         ref_s: torch.FloatTensor,
-        speed: float = 1
+        speed: float = 1,
+        dur_override: Optional[torch.LongTensor] = None,
+        f0_fn: Optional[Callable] = None,
+        n_fn: Optional[Callable] = None
     ) -> tuple[torch.FloatTensor, torch.LongTensor]:
         input_lengths = torch.full(
             (input_ids.shape[0],), 
@@ -107,12 +110,21 @@ class KModel(torch.nn.Module):
         duration = self.predictor.duration_proj(x)
         duration = torch.sigmoid(duration).sum(axis=-1) / speed
         pred_dur = torch.round(duration).clamp(min=1).long().squeeze()
+        if dur_override is not None:
+            # duracoes medidas numa gravacao: um valor por token, incluindo os dois de borda
+            assert dur_override.shape == pred_dur.shape, (dur_override.shape, pred_dur.shape)
+            pred_dur = dur_override.to(self.device).long().clamp(min=1)
         indices = torch.repeat_interleave(torch.arange(input_ids.shape[1], device=self.device), pred_dur)
         pred_aln_trg = torch.zeros((input_ids.shape[1], indices.shape[0]), device=self.device)
         pred_aln_trg[indices, torch.arange(indices.shape[0])] = 1
         pred_aln_trg = pred_aln_trg.unsqueeze(0).to(self.device)
         en = d.transpose(-1, -2) @ pred_aln_trg
         F0_pred, N_pred = self.predictor.F0Ntrain(en, s)
+        # permite trocar ou transformar a curva de altura e a energia
+        if f0_fn is not None:
+            F0_pred = f0_fn(F0_pred)
+        if n_fn is not None:
+            N_pred = n_fn(N_pred)
         t_en = self.text_encoder(input_ids, input_lengths, text_mask)
         asr = t_en @ pred_aln_trg
         audio = self.decoder(asr, F0_pred, N_pred, ref_s[:, :128]).squeeze()
