@@ -1,0 +1,9 @@
+{
+  "descricao": "S chiado no fim de silaba e R arranhado (aproximacao)",
+  "regras": [
+    ["[sz](?= ?ˈ?ˌ?[ptkf])", "ʃ"],
+    ["[sz](?= ?ˈ?ˌ?[bdɡvmnl])", "ʒ"],
+    ["[sz](?=[.,!?]|$)", "ʃ"],
+    ["ɾə(?=[ptkbdɡfvszʃʒmnl])", "x"]
+  ]
+}

@@ -1,0 +1,7 @@
+# gravacoes e audios gerados nao vao para o repositorio
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.ogg
+*.opus

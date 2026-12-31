@@ -1,0 +1,6 @@
+{
+  "descricao": "R retroflexo, o 'R puxado' do interior (aproximacao)",
+  "regras": [
+    ["ɾə(?=[ptkbdɡfvszʃʒmnl])", "ɹ"]
+  ]
+}

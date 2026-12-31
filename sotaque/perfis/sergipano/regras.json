@@ -1,0 +1,10 @@
+{
+  "descricao": "Aracaju: R aspirado e longo, T e D secos, S chiado antes de T",
+  "regras": [
+    ["dʒ", "d"],
+    ["tʃ", "t"],
+    ["ɾə(?=[ptkbdɡfvszʃʒmnl])", "hː"],
+    ["[rɹɾ](?=$|[ .,!?])", "hː"],
+    ["[sz](?=ˈ?ˌ?t)", "ʃ"]
+  ]
+}

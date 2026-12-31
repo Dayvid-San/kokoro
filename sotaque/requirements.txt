@@ -1,0 +1,4 @@
+librosa
+soundfile
+phonemizer-fork
+espeakng-loader
